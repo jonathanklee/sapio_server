@@ -50,10 +50,6 @@
       "type": "string",
       "required": false
     },
-    "osVersion": {
-      "type": "string",
-      "required": false
-    },
     "androidVersion": {
       "type": "integer",
       "required": false
