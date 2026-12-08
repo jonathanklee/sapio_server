@@ -14,6 +14,15 @@ installed from these.
 - `legacy-log.conf`       -> `/etc/nginx/conf.d/legacy-log.conf`
 - `bootstrap.sh`          -> run once on a fresh machine, see below
 - `upstream.conf`         -> `/etc/nginx/conf.d/upstream.conf`
+- `sapio-cache.conf`      -> `/etc/nginx/conf.d/sapio-cache.conf`
+                             (website `Cache-Control` per file type)
+- `sapio-write-limit.conf` -> `/etc/nginx/conf.d/sapio-write-limit.conf`
+                             (per-IP rate limit on API writes)
+
+`checksap.io.conf` also needs the website's language negotiation files,
+`lang-map.conf` (`/etc/nginx/conf.d/`) and `lang-home.conf`
+(`/etc/nginx/snippets/`). They live in the Sapio repository, under
+`website/nginx/`.
 
 The vhost files are symlinked into `/etc/nginx/sites-enabled/`. Keep them as
 symlinks: three of these used to be independent copies in `sites-enabled`, and
@@ -69,6 +78,8 @@ sudo cp deploy/nginx/legacy-redirects.conf /etc/nginx/sites-available/legacy-red
 sudo cp deploy/nginx/strapi.conf           /etc/nginx/sites-available/strapi.conf
 sudo cp deploy/nginx/legacy-log.conf       /etc/nginx/conf.d/legacy-log.conf
 sudo cp deploy/nginx/upstream.conf         /etc/nginx/conf.d/upstream.conf
+sudo cp deploy/nginx/sapio-cache.conf      /etc/nginx/conf.d/sapio-cache.conf
+sudo cp deploy/nginx/sapio-write-limit.conf /etc/nginx/conf.d/sapio-write-limit.conf
 
 for f in checksap.io legacy-redirects.conf strapi.conf; do
     sudo ln -sf /etc/nginx/sites-available/$f /etc/nginx/sites-enabled/$f
