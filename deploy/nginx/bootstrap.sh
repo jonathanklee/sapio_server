@@ -66,6 +66,9 @@ cp "$HERE/upstream.conf" /etc/nginx/conf.d/upstream.conf
 cp "$HERE/legacy-log.conf" /etc/nginx/conf.d/legacy-log.conf
 cp "$HERE/sapio-cache.conf" /etc/nginx/conf.d/sapio-cache.conf
 cp "$HERE/sapio-write-limit.conf" /etc/nginx/conf.d/sapio-write-limit.conf
+cp "$HERE/sapio-flood-limit.conf" /etc/nginx/conf.d/sapio-flood-limit.conf
+cp "$HERE/sapio-proxy.conf" /etc/nginx/snippets/sapio-proxy.conf
+cp "$HERE/nginx.conf" /etc/nginx/nginx.conf
 
 nginx -t
 systemctl reload nginx 2>/dev/null || systemctl start nginx

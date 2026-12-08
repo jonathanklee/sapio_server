@@ -18,6 +18,12 @@ installed from these.
                              (website `Cache-Control` per file type)
 - `sapio-write-limit.conf` -> `/etc/nginx/conf.d/sapio-write-limit.conf`
                              (per-IP rate limit on API writes)
+- `sapio-flood-limit.conf` -> `/etc/nginx/conf.d/sapio-flood-limit.conf`
+                             (read, connection and global write limits, and
+                             the request filters of the API)
+- `sapio-proxy.conf`      -> `/etc/nginx/snippets/sapio-proxy.conf`
+                             (proxy settings shared by the API locations)
+- `nginx.conf`            -> `/etc/nginx/nginx.conf`
 
 `checksap.io.conf` also needs the website's language negotiation files,
 `lang-map.conf` (`/etc/nginx/conf.d/`) and `lang-home.conf`
@@ -55,6 +61,27 @@ yet?", which is otherwise unanswerable with logging off.
 wc -l /var/log/nginx/legacy-usage.log     # still in use?
 ```
 
+nginx's own error log only records `alert` and above (`nginx.conf`): the lower
+levels write the client IP. The rate limits in `sapio-flood-limit.conf` keep
+their keys in shared memory only and log rejections at `warn`, so they never
+reach the file either.
+
+## Flood protection
+
+All of it sits in front of `server.checksap.io`, see `sapio-flood-limit.conf`
+and `sapio-write-limit.conf` for the numbers.
+
+- Per-visitor limits on reads, writes and open connections, a separate and
+  more generous limit on icons, and a global ceiling on writes.
+- LAN clients reach the API through the router (hairpin NAT) and are trusted,
+  so the hourly website refresh and the admin panel are never limited.
+- `GET /api/upload/files` needs `filters[name][$eq]`: unfiltered, Strapi 4.3.2
+  returns every file in one response and blocks for seconds.
+- `POST /api/upload` with an `id` is refused: it would replace an existing file.
+- Queries naming `createdBy` or `updatedBy` are refused (CVE-2023-22894).
+- `/api/auth`, `/api/connect` and `/api/users` answer 404.
+- Small request bodies and short timeouts against slow clients.
+
 ## Fresh machine
 
 ```sh
@@ -80,6 +107,9 @@ sudo cp deploy/nginx/legacy-log.conf       /etc/nginx/conf.d/legacy-log.conf
 sudo cp deploy/nginx/upstream.conf         /etc/nginx/conf.d/upstream.conf
 sudo cp deploy/nginx/sapio-cache.conf      /etc/nginx/conf.d/sapio-cache.conf
 sudo cp deploy/nginx/sapio-write-limit.conf /etc/nginx/conf.d/sapio-write-limit.conf
+sudo cp deploy/nginx/sapio-flood-limit.conf /etc/nginx/conf.d/sapio-flood-limit.conf
+sudo cp deploy/nginx/sapio-proxy.conf      /etc/nginx/snippets/sapio-proxy.conf
+sudo cp deploy/nginx/nginx.conf            /etc/nginx/nginx.conf
 
 for f in checksap.io legacy-redirects.conf strapi.conf; do
     sudo ln -sf /etc/nginx/sites-available/$f /etc/nginx/sites-enabled/$f
