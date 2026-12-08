@@ -10,7 +10,7 @@ installed from these.
 - `legacy-redirects.conf` -> `/etc/nginx/sites-available/legacy-redirects.conf`
                              (`sapio.ovh`, `www.sapio.ovh`, `website.sapio.ovh`)
 - `strapi.conf`           -> `/etc/nginx/sites-available/strapi.conf`
-                             (legacy `server.sapio.ovh`, still proxying)
+                             (retired `server.sapio.ovh`, answers 410)
 - `legacy-log.conf`       -> `/etc/nginx/conf.d/legacy-log.conf`
 - `bootstrap.sh`          -> run once on a fresh machine, see below
 - `upstream.conf`         -> `/etc/nginx/conf.d/upstream.conf`
@@ -37,7 +37,7 @@ effect on the running server.
 |------|------|
 | `checksap.io`, `www.checksap.io` | website |
 | `server.checksap.io` | API (Strapi) |
-| `server.sapio.ovh` | legacy API, still proxying - see `strapi.conf` |
+| `server.sapio.ovh` | retired API, answers 410 Gone - see `strapi.conf` |
 | `sapio.ovh`, `www.sapio.ovh`, `website.sapio.ovh` | redirect to `checksap.io` |
 
 ## Logging
